@@ -3,9 +3,10 @@ import GhosttyTheme
 import UIKit
 
 enum Settings {
+    /// Ghostty's points are a third bigger than iOS's: 9 is 12 there, 50 columns on the iPhone XS.
     static var fontSize: Float {
-        get { (UserDefaults.standard.object(forKey: "fontSize") as? Float) ?? 11 }
-        set { UserDefaults.standard.set(newValue, forKey: "fontSize") }
+        get { (UserDefaults.standard.object(forKey: "textSize") as? Float) ?? 9 }
+        set { UserDefaults.standard.set(newValue, forKey: "textSize") }
     }
 
     static var theme: GhosttyThemeDefinition {
