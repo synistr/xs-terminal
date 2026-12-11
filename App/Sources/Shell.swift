@@ -11,6 +11,7 @@ final class Shell: @unchecked Sendable {
     private var terminal: Int32 = -1
     private var pid: pid_t = 0
     private var started = false
+    private var size: (columns: UInt16, rows: UInt16) = (80, 24)
     private var reading: DispatchSourceRead?
     private var living: DispatchSourceProcess?
     private var paused = false
@@ -19,13 +20,16 @@ final class Shell: @unchecked Sendable {
         self.directory = directory
     }
 
-    /// The first size starts the shell, so it begins with the right one.
+    /// The first size starts the shell, after a moment: until the view is laid out it's a placeholder.
     func resize(columns: UInt16, rows: UInt16) {
         guard columns > 0, rows > 0 else { return }
         queue.async { [self] in
+            size = (columns, rows)
             if !started {
                 started = true
-                start(columns: columns, rows: rows)
+                queue.asyncAfter(deadline: .now() + 0.15) { [self] in
+                    start(columns: size.columns, rows: size.rows)
+                }
             } else if terminal >= 0 {
                 _ = resize_terminal(terminal, columns, rows)
             }
