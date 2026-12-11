@@ -94,18 +94,27 @@ final class Shell: @unchecked Sendable {
         let error = errno
         argv.forEach { free($0) }
         envp.forEach { free($0) }
+        #if targetEnvironment(simulator)
+            if terminal < 0 {
+                terminal = connect_to_test_shell()
+                // What a resize would do, if this were a real pseudo-terminal.
+                write(Data("stty cols \(columns) rows \(rows); clear\r".utf8))
+            }
+        #endif
         guard terminal >= 0 else {
             onOutput?(Data("Could not start \(account.shell): \(String(cString: strerror(error)))\r\n".utf8))
             return
         }
 
-        let living = DispatchSource.makeProcessSource(identifier: pid, eventMask: .exit, queue: queue)
-        living.setEventHandler { [weak self] in
-            // A moment for the last output to arrive.
-            self?.queue.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.finish() }
+        if pid > 0 {
+            let living = DispatchSource.makeProcessSource(identifier: pid, eventMask: .exit, queue: queue)
+            living.setEventHandler { [weak self] in
+                // A moment for the last output to arrive.
+                self?.queue.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.finish() }
+            }
+            living.resume()
+            self.living = living
         }
-        living.resume()
-        self.living = living
 
         let source = terminal
         let reading = DispatchSource.makeReadSource(fileDescriptor: source, queue: queue)

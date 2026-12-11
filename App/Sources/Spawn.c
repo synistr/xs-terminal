@@ -53,6 +53,19 @@ int spawn_on_terminal(char *const argv[], char *const envp[], unsigned short col
     return terminal;
 }
 
+#include <TargetConditionals.h>
+#if TARGET_OS_SIMULATOR
+#include <arpa/inet.h>
+#include <sys/socket.h>
+
+// The simulator may not start programs; CI serves a shell here instead.
+int connect_to_test_shell(void) {
+    int connection = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in address = {.sin_family = AF_INET, .sin_port = htons(7777), .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+    return connect(connection, (struct sockaddr *)&address, sizeof address) == 0 ? connection : -1;
+}
+#endif
+
 int resize_terminal(int terminal, unsigned short columns, unsigned short rows) {
     struct winsize size = {.ws_row = rows, .ws_col = columns};
     return ioctl(terminal, TIOCSWINSZ, &size);

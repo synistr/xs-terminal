@@ -46,6 +46,7 @@ final class RootViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        applyTheme()
         current?.view.becomeFirstResponder()
         #if targetEnvironment(simulator)
             demo()
@@ -138,6 +139,8 @@ final class RootViewController: UIViewController {
             Settings.theme = theme
             self?.applyTheme()
         }
+        themes.onDone = { [weak self] in self?.current?.view.becomeFirstResponder() }
+        current?.view.resignFirstResponder()
         let sheet = UINavigationController(rootViewController: themes)
         sheet.sheetPresentationController?.detents = [.medium(), .large()]
         sheet.sheetPresentationController?.largestUndimmedDetentIdentifier = .medium
@@ -148,7 +151,7 @@ final class RootViewController: UIViewController {
         let theme = Settings.theme
         controller.setTheme(theme.toTerminalTheme())
         view.backgroundColor = UIColor(hex: theme.background)
-        overrideUserInterfaceStyle = theme.isDark ? .dark : .light
+        view.window?.overrideUserInterfaceStyle = theme.isDark ? .dark : .light
         setNeedsStatusBarAppearanceUpdate()
         updateBar()
     }

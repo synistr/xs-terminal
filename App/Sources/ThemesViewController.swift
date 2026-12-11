@@ -8,6 +8,7 @@ final class ThemesViewController: UITableViewController, UISearchResultsUpdating
         "Ghostty Default Style Dark", "Catppuccin Latte", "Xcode Light",
     ].compactMap(GhosttyThemeCatalog.theme(named:))
 
+    var onDone: (() -> Void)?
     private let onChoose: (GhosttyThemeDefinition) -> Void
     private var themes: [GhosttyThemeDefinition] = []
 
@@ -33,6 +34,11 @@ final class ThemesViewController: UITableViewController, UISearchResultsUpdating
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "theme")
         tableView.separatorStyle = .none
         updateSearchResults(for: search)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        onDone?()
     }
 
     func updateSearchResults(for search: UISearchController) {
